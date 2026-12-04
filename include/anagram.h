@@ -8,6 +8,7 @@ typedef struct {
     char *word;
     char *key;
     size_t order;      /* kaçıncı sırada girildi */
+    size_t count;
 } Entry;
 
 typedef struct {

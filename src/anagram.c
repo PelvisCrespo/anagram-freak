@@ -1,6 +1,8 @@
+#define _POSIX_C_SOURCE 200809L
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>     /* strncasecmp */
 #include "anagram.h"
 
 static int compare_chars(const void *a, const void *b)
@@ -25,6 +27,15 @@ void wordlist_init(WordList *list)
 
 bool wordlist_add(WordList *list, const char *start, size_t len)
 {
+	for(size_t i = 0; i <list->count; i++){
+		if(len == strlen(list->items[i].word) && strncasecmp(list->items[i].word, start, len) == 0){
+			list->items[i].count++;
+			return true;
+		}
+	}
+    
+
+
     if (list->count == list->capacity) {            /* yer kalmadı */
         size_t new_cap = list->capacity ? list->capacity * 2 : 8;
         Entry *tmp = realloc(list->items, new_cap * sizeof *tmp);
@@ -43,9 +54,14 @@ bool wordlist_add(WordList *list, const char *start, size_t len)
     }
     memcpy(word, start, len);
     word[len] = '\0';
+
+    for (size_t i = 0; i < len; i++)
+        word[i] = (char)tolower((unsigned char)word[i]);
+
+
     make_key(start, len, key);
 
-    list->items[list->count] = (Entry){ word, key, list->count };
+    list->items[list->count] = (Entry){ word, key, list->count, 1 };
     list->count++;
     return true;
 }

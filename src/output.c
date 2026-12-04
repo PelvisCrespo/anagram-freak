@@ -3,6 +3,9 @@
 #include "output.h"
 
 #define PER_ROW 4
+#define COLOR_YELLOW "\033[33m"
+#define COLOR_RESET  "\033[0m"
+
 
 /* i'den başlayarak tek kelimelik (single) veya çok kelimelik grubu bulur */
 static size_t find_group(const WordList *list, size_t i, bool single)
@@ -20,7 +23,7 @@ static int column_width(const WordList *list)
 {
     size_t width = 10;
     for (size_t i = 0; i < list->count; i++) {
-        size_t len = strlen(list->items[i].word) + 2;   /* +2: parantez */
+        size_t len = strlen(list->items[i].word) + 8;   /* +2: parantez */
         if (len > width)
             width = len;
     }
@@ -30,6 +33,21 @@ static int column_width(const WordList *list)
 static void print_cell(const char *text, int width)
 {
     printf("%-*s  ", width, text);
+}
+
+static void print_word(const Entry *e, int width){
+    if (e->count <= 1) {                 /* tekrar yok: düz bas */
+        print_cell(e->word, width);
+        return;
+    }
+
+    char suffix[32];
+    int suffix_len = snprintf(suffix, sizeof suffix, "| x%-3zu",
+                              (size_t)e->count);
+
+    int used = printf("%s", e->word);
+    printf("%*s", width - used - suffix_len, "");       /* ara boşluk */
+    printf(COLOR_YELLOW "%s" COLOR_RESET "  ", suffix); /* ek + sütun arası */
 }
 
 static void print_dashes(int width)
@@ -87,15 +105,22 @@ static void print_block(const WordList *list, bool show_single,
             break;
 
         if (show_single) {
-            const char *word = "";
             if (single < list->count) {
-                word = list->items[single].word;
+                print_word(&list->items[single], width);
                 single = find_group(list, single + 1, true);
+            }else{
+                print_cell("", width);
             }
-            print_cell(word, width);
+
         }
-        for (size_t c = 0; c < n; c++)
-            print_cell(next[c] < end[c] ? list->items[next[c]++].word : "", width);
+        for (size_t c = 0; c < n; c++){
+           if(next[c] < end[c]){
+                print_word(&list->items[next[c]++], width);
+           }else {
+                print_cell("", width);
+           }
+        }
+
         printf("\n");
     }
     printf("\n");
