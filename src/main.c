@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include "tokenize.h"
 #include "anagram.h"
+#include "tokenize.h"
 
 int main(int argc, char *argv[])
 {
@@ -8,28 +8,23 @@ int main(int argc, char *argv[])
         fprintf(stderr, "kullanim: %s \"kelime1, kelime2, ...\"\n", argv[0]);
         return 1;
     }
-    
-    
-    const char *cursor = argv[1];     /* parmak metnin başında */
-    Token token;
 
-    Entry entries[100];               /* şimdilik sabit sınır */
-    size_t count = 0;
+    const char *cursor = argv[1];     /* metinde neredeyiz */
+    Token token;                      /* bulunan kelimenin yeri */
+    WordList list;                    /* sakladığımız kelimeler */
+    wordlist_init(&list);             /* boş liste */
 
-    while (count < 100 && next_token(&cursor, &token)) {
-        if (!entry_init(&entries[count], token.start, token.len)) {
+    while (next_token(&cursor, &token)) {
+        if (!wordlist_add(&list, token.start, token.len)) {
             fprintf(stderr, "bellek ayrilamadi\n");
-            break;                    /* alttaki free yine çalışır */
+            wordlist_free(&list);
+            return 1;
         }
-        count++;
     }
 
-    for (size_t i = 0; i < count; i++)
-        printf("%s -> %s\n", entries[i].word, entries[i].key);
+    for (size_t i = 0; i < list.count; i++)   /* output'a taşınacak */
+        printf("%s -> %s\n", list.items[i].word, list.items[i].key);
 
-    for (size_t i = 0; i < count; i++)
-        entry_free(&entries[i]);
-    
-
+    wordlist_free(&list);
     return 0;
 }

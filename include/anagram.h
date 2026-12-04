@@ -1,18 +1,23 @@
 #ifndef ANAGRAM_H
 #define ANAGRAM_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 
-/* key en az len + 1 karakterlik olmalı */
-void make_key(const char *word, size_t len, char *key);
-
-typedef struct{
-	char *word;
-	char *key;
+typedef struct {
+    char *word;
+    char *key;
+    size_t order;      /* kaçıncı sırada girildi */
 } Entry;
 
-bool entry_init(Entry *e, const char *start, size_t len);
-void entry_free(Entry *e);
+typedef struct {
+    Entry *items;
+    size_t count;
+    size_t capacity;
+} WordList;
+
+void wordlist_init(WordList *list);
+bool wordlist_add(WordList *list, const char *start, size_t len);
+void wordlist_free(WordList *list);
 
 #endif

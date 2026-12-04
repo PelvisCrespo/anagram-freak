@@ -1,38 +1,61 @@
-#include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include <string.h>
 #include "anagram.h"
-
-bool entry_init(Entry *e, const char *start, size_t len)
-{
-    e->word = malloc(len + 1);        /* +1: '\0' için */
-    e->key = malloc(len + 1);
-    if (e->word == NULL || e->key == NULL) {
-        entry_free(e);
-        return false;
-    }
-    memcpy(e->word, start, len);      /* len byte kopyala */
-    e->word[len] = '\0';
-    make_key(start, len, e->key);
-    return true;
-}
-
-void entry_free(Entry *e)
-{
-    free(e->word);                    /* free(NULL) sorun çıkarmaz */
-    free(e->key);
-}
 
 static int compare_chars(const void *a, const void *b)
 {
     return *(const char *)a - *(const char *)b;
 }
 
-void make_key(const char *word, size_t len, char *key)
+static void make_key(const char *word, size_t len, char *key)
 {
-    for (size_t i = 0; i < len; i++)          /* küçült ve kopyala */
+    for (size_t i = 0; i < len; i++)
         key[i] = (char)tolower((unsigned char)word[i]);
-    key[len] = '\0';                          /* stringi bitir */
-
+    key[len] = '\0';
     qsort(key, len, sizeof(char), compare_chars);
+}
+
+void wordlist_init(WordList *list)
+{
+    list->items = NULL;
+    list->count = 0;
+    list->capacity = 0;
+}
+
+bool wordlist_add(WordList *list, const char *start, size_t len)
+{
+    if (list->count == list->capacity) {            /* yer kalmadı */
+        size_t new_cap = list->capacity ? list->capacity * 2 : 8;
+        Entry *tmp = realloc(list->items, new_cap * sizeof *tmp);
+        if (tmp == NULL)
+            return false;                           /* eski liste duruyor */
+        list->items = tmp;
+        list->capacity = new_cap;
+    }
+
+    char *word = malloc(len + 1);
+    char *key = malloc(len + 1);
+    if (word == NULL || key == NULL) {
+        free(word);
+        free(key);
+        return false;
+    }
+    memcpy(word, start, len);
+    word[len] = '\0';
+    make_key(start, len, key);
+
+    list->items[list->count] = (Entry){ word, key, list->count };
+    list->count++;
+    return true;
+}
+
+void wordlist_free(WordList *list)
+{
+    for (size_t i = 0; i < list->count; i++) {
+        free(list->items[i].word);
+        free(list->items[i].key);
+    }
+    free(list->items);
+    wordlist_init(list);
 }
