@@ -1,0 +1,123 @@
+#include <stdio.h>
+#include <string.h>
+#include "output.h"
+
+#define PER_ROW 4
+
+/* i'den başlayarak tek kelimelik (single) veya çok kelimelik grubu bulur */
+static size_t find_group(const WordList *list, size_t i, bool single)
+{
+    while (i < list->count) {
+        size_t end = wordlist_group_end(list, i);
+        if ((end - i == 1) == single)
+            return i;
+        i = end;
+    }
+    return list->count;      /* bulunamadı */
+}
+
+static int column_width(const WordList *list)
+{
+    size_t width = 10;
+    for (size_t i = 0; i < list->count; i++) {
+        size_t len = strlen(list->items[i].word) + 2;   /* +2: parantez */
+        if (len > width)
+            width = len;
+    }
+    return (int)width;
+}
+
+static void print_cell(const char *text, int width)
+{
+    printf("%-*s  ", width, text);
+}
+
+static void print_dashes(int width)
+{
+    for (int i = 0; i < width; i++)
+        putchar('-');
+    printf("  ");
+}
+
+static void print_block(const WordList *list, bool show_single,
+                        const size_t *starts, size_t n,
+                        size_t first_number, int width)
+{
+    size_t next[PER_ROW];
+    size_t end[PER_ROW];
+    size_t single = show_single ? find_group(list, 0, true) : list->count;
+    char text[32];
+
+    /* 1. satır: başlıklar */
+    if (show_single)
+        print_cell("no-match", width);
+    for (size_t c = 0; c < n; c++) {
+        snprintf(text, sizeof text, "group %zu", first_number + c);
+        print_cell(text, width);
+        next[c] = starts[c];
+        end[c] = wordlist_group_end(list, starts[c]);
+    }
+    printf("\n");
+
+    /* 2. satır: anahtarlar */
+    if (n > 0) {
+        if (show_single)
+            print_cell("", width);
+        for (size_t c = 0; c < n; c++) {
+            int used = printf("(%s)", list->items[starts[c]].key);
+            printf("%*s", width + 2 - used, "");   /* boşlukla tamamla */
+        }
+        printf("\n");
+    }
+
+    /* 3. satır: çizgiler */
+    if (show_single)
+        print_dashes(width);
+    for (size_t c = 0; c < n; c++)
+        print_dashes(width);
+    printf("\n");
+
+    /* kelimeler, satır satır */
+    for (;;) {
+        bool more = single < list->count;
+        for (size_t c = 0; c < n; c++)
+            if (next[c] < end[c])
+                more = true;
+        if (!more)
+            break;
+
+        if (show_single) {
+            const char *word = "";
+            if (single < list->count) {
+                word = list->items[single].word;
+                single = find_group(list, single + 1, true);
+            }
+            print_cell(word, width);
+        }
+        for (size_t c = 0; c < n; c++)
+            print_cell(next[c] < end[c] ? list->items[next[c]++].word : "", width);
+        printf("\n");
+    }
+    printf("\n");
+}
+
+void print_groups(const WordList *list)
+{
+    int width = column_width(list);
+    bool show_single = find_group(list, 0, true) < list->count;
+    size_t i = find_group(list, 0, false);
+    size_t number = 1;
+
+    while (show_single || i < list->count) {
+        size_t starts[PER_ROW];
+        size_t n = 0;
+
+        while (n < PER_ROW && i < list->count) {
+            starts[n++] = i;
+            i = find_group(list, wordlist_group_end(list, i), false);
+        }
+        print_block(list, show_single, starts, n, number, width);
+        number += n;
+        show_single = false;      /* no-match sadece ilk blokta */
+    }
+}

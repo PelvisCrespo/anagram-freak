@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "anagram.h"
 #include "tokenize.h"
+#include "output.h"
 
 int main(int argc, char *argv[])
 {
@@ -24,18 +25,7 @@ int main(int argc, char *argv[])
 
     wordlist_sort(&list);
 
-    size_t start = 0;
-    while (start < list.count) {
-        size_t end = wordlist_group_end(&list, start);
-
-        printf(end - start > 1 ? "grup:" : "no-match:");
-        for (size_t i = start; i < end; i++)
-            printf(" %s", list.items[i].word);
-        printf("\n");
-
-        start = end;
-    }
-
+    print_groups(&list);
 
     wordlist_free(&list);
     return 0;
