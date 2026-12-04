@@ -59,3 +59,31 @@ void wordlist_free(WordList *list)
     free(list->items);
     wordlist_init(list);
 }
+
+static int compare_entries(const void *a, const void *b)
+{
+    const Entry *x = a;
+    const Entry *y = b;
+
+    int result = strcmp(x->key, y->key);   /* önce anahtar */
+    if (result != 0)
+        return result;
+
+    return (x->order > y->order) - (x->order < y->order);  /* sonra sıra */
+}
+
+void wordlist_sort(WordList *list)
+{
+    if (list->count > 1)
+        qsort(list->items, list->count, sizeof *list->items, compare_entries);
+}
+
+size_t wordlist_group_end(const WordList *list, size_t start)
+{
+    size_t end = start + 1;
+    while (end < list->count &&
+           strcmp(list->items[start].key, list->items[end].key) == 0)
+        end++;
+    return end;     /* grubun bittiği yerin bir sonrası */
+}
+

@@ -20,4 +20,7 @@ void wordlist_init(WordList *list);
 bool wordlist_add(WordList *list, const char *start, size_t len);
 void wordlist_free(WordList *list);
 
+void wordlist_sort(WordList *list);
+size_t wordlist_group_end(const WordList *list, size_t start);
+
 #endif

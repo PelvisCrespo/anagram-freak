@@ -22,8 +22,20 @@ int main(int argc, char *argv[])
         }
     }
 
-    for (size_t i = 0; i < list.count; i++)   /* output'a taşınacak */
-        printf("%s -> %s\n", list.items[i].word, list.items[i].key);
+    wordlist_sort(&list);
+
+    size_t start = 0;
+    while (start < list.count) {
+        size_t end = wordlist_group_end(&list, start);
+
+        printf(end - start > 1 ? "grup:" : "no-match:");
+        for (size_t i = start; i < end; i++)
+            printf(" %s", list.items[i].word);
+        printf("\n");
+
+        start = end;
+    }
+
 
     wordlist_free(&list);
     return 0;
