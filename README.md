@@ -1,40 +1,51 @@
-# C Project
+# Anagram Freak (af)
 
-A reusable C project template built with GCC and Make.
+A command-line anagram detection tool written in C.
+
+## Project Status
+
+Under development.
 
 ## Requirements
 
-- GCC: Compiles C source code into executable programs.
-- GNU Make: Automates the build process using the Makefile.
+- GCC
+- GNU Make
 
 ## Build
 
     make
 
-Compiles the source files and creates the executable program
-inside the build/ directory.
+Compiles the project's source files and creates the executable.
 
 ## Debug
 
     make debug
 
-Builds the program with debugging information (-g)
-and disables compiler optimizations (-O0).
+Builds the program with debugging information and
+disables compiler optimizations.
 
-Useful for debugging with GDB.
+## Release
 
-## Clean
+    make release
 
-    make clean
-
-Removes generated build files without deleting source code.
-
-Useful when you want to perform a fresh build.
+Builds the program with compiler optimizations.
 
 ## Tests
 
     make test
 
-Runs the project's tests.
+Compiles and executes the project's test suite.
 
-Test infrastructure must be configured before using this command.
+## Clean
+
+    make clean
+
+Removes generated build files.
+
+## Project Structure
+
+- src/: Implementation files.
+- include/: Header files.
+- tests/: Test files.
+- tests/fixtures/: Test input data.
+- docs/: Project documentation.
