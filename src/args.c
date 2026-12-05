@@ -10,6 +10,7 @@ bool parse_args(int argc, char *argv[], Options *opts)
         { NULL, 0, NULL, 0 }                 /* listenin sonu */
     };
     opts->case_sensitive = false;            /* varsayılan */
+    opts->dont_show_repeat = false;
     opts->input = NULL;
 
     int c;
