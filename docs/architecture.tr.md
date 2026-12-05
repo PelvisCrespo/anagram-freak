@@ -5,7 +5,7 @@
 ## Veri akışı
 
 ```text
-argv[1] -> tokenize -> anagram (ekle, sırala) -> output -> stdout
+argv -> args -> tokenize -> anagram (ekle, sırala) -> output -> stdout
                  adımları main yönetir
 ```
 
@@ -13,32 +13,36 @@ argv[1] -> tokenize -> anagram (ekle, sırala) -> output -> stdout
 
 | Modül | Sorumluluk | Ana fonksiyonlar |
 |---|---|---|
-| `main.c` | Argümanı kontrol eder, adımları çalıştırır, hataları bildirir | `main` |
-| `tokenize.c` | Metindeki sıradaki kelimeyi kopyalamadan bulur | `next_token` |
-| `anagram.c` | Benzersiz kelimeleri saklar, anahtar üretir, sıralar, grup sınırını bulur | `wordlist_init`, `wordlist_add`, `wordlist_sort`, `wordlist_group_end`, `wordlist_free` |
-| `output.c` | Tabloyu basar | `print_groups` |
+| `main.c` | Adımları çalıştırır, hataları bildirir | `main` |
+| `args.c` | Seçenekleri `getopt_long` ile okur | `parse_args` |
+| `tokenize.c` | Sıradaki kelimeyi kopyalamadan bulur | `next_token` |
+| `anagram.c` | Benzersiz kelimeleri saklar, anahtar üretir, sıralar, grup sınırını bulur | `wordlist_add`, `wordlist_sort`, `wordlist_group_end`, `wordlist_free` |
+| `output.c` | Sütun genişliklerini hesaplar, tabloyu basar | `print_groups` |
 
 ## Veri yapıları
 
-- `Token`: kelimenin girdi içindeki başlangıç adresi ve uzunluğu
-- `Entry`: `word` (küçük harf), `key` (sıralı harfler), `order` (giriş sırası), `count` (tekrar sayısı)
-- `WordList`: büyüyen `Entry` dizisi (`items`, `count`, `capacity`)
+- `Options`: `case_sensitive`, `show_repeat`, `input`
+- `Token`: kelimenin girdi içindeki başlangıcı ve uzunluğu
+- `Entry`: `word`, `key` (sıralı harfler), `order`, `count`
+- `WordList`: büyüyen `Entry` dizisi
 
 ## Çalışma mantığı
 
 1. Kelime, art arda gelen ASCII harf ve rakamlardır.
-2. Kelime zaten varsa `wordlist_add` sayacını artırır (baştan sona arama). Yoksa yeni kayıt ekler. Kapasite 8 ile başlar, ikiye katlanır.
-3. Liste önce anahtara, sonra giriş sırasına göre sıralanır.
-4. Aynı anahtarlı komşu kayıtlar bir grup oluşturur. Tek benzersiz kelimeli grup `no-match` olur.
+2. `-s` verilmediyse kelimeler ve anahtarlar küçültülür.
+3. Tekrar eden kelime yalnızca `count` değerini artırır (baştan sona arama).
+4. Liste önce anahtara, sonra giriş sırasına göre sıralanır. Aynı anahtarlı komşular bir gruptur.
+5. Her sütun kendi kelimeleri kadar geniştir. Gruplar terminale sığdığı sürece satıra eklenir (bilinmiyorsa 80 sütun), satır başına en fazla 16.
 
 ## Bellek sahipliği
 
-Dizinin, her `word` ve `key` alanının sahibi `WordList`'tir. `wordlist_free` hepsini serbest bırakır. `Token` bellek tutmaz.
+Dizinin, her `word` ve `key` alanının sahibi `WordList`'tir. `wordlist_free` serbest bırakır.
 
 ## Hatalar
 
-Bellek ayrılamazsa `wordlist_add` `false` döner. `main` mesajı basar, listeyi temizler ve 1 ile çıkar.
+Modüller `false` döner; `main` mesajı basar ve 1 ile çıkar.
 
-## Planlanan, henüz yok
+## Planlanan
 
-Seçenek okuma, dosyadan girdi, JSON girdi, UTF-8 desteği. Büyük girdilerde baştan sona arama yerine hash table kullanılabilir.
+- `.txt` dosyasından okuma
+- Yeni seçenekler (flag)

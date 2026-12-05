@@ -5,7 +5,7 @@
 ## Data flow
 
 ```text
-argv[1] -> tokenize -> anagram (add, sort) -> output -> stdout
+argv -> args -> tokenize -> anagram (add, sort) -> output -> stdout
                  main drives the steps
 ```
 
@@ -13,32 +13,36 @@ argv[1] -> tokenize -> anagram (add, sort) -> output -> stdout
 
 | Module | Responsibility | Main functions |
 |---|---|---|
-| `main.c` | Checks arguments, runs the steps, reports errors | `main` |
-| `tokenize.c` | Finds the next word in a string without copying it | `next_token` |
-| `anagram.c` | Stores unique words, builds keys, sorts, finds group bounds | `wordlist_init`, `wordlist_add`, `wordlist_sort`, `wordlist_group_end`, `wordlist_free` |
-| `output.c` | Prints the table | `print_groups` |
+| `main.c` | Runs the steps, reports errors | `main` |
+| `args.c` | Parses options with `getopt_long` | `parse_args` |
+| `tokenize.c` | Finds the next word without copying it | `next_token` |
+| `anagram.c` | Stores unique words, builds keys, sorts, finds group bounds | `wordlist_add`, `wordlist_sort`, `wordlist_group_end`, `wordlist_free` |
+| `output.c` | Computes column widths and prints the table | `print_groups` |
 
 ## Data structures
 
+- `Options`: `case_sensitive`, `show_repeat`, `input`
 - `Token`: start pointer and length of a word inside the input
-- `Entry`: `word` (lowercase), `key` (sorted letters), `order` (insertion order), `count` (occurrences)
-- `WordList`: growable array of `Entry` (`items`, `count`, `capacity`)
+- `Entry`: `word`, `key` (sorted letters), `order`, `count`
+- `WordList`: growable array of `Entry`
 
 ## How it works
 
 1. A word is a run of ASCII letters and digits.
-2. `wordlist_add` increases `count` if the word already exists (linear search). Otherwise it adds a new entry. Capacity starts at 8 and doubles.
-3. The list is sorted by key, then by insertion order.
-4. Neighbouring entries with the same key form a group. A group with one unique word is `no-match`.
+2. Unless `-s` is given, words and keys are lowercased.
+3. A repeated word only increases `count` (linear search).
+4. The list is sorted by key, then by insertion order. Neighbours with the same key form a group.
+5. Each column is as wide as its own words. Groups are added to a row while they fit the terminal (80 columns if unknown), at most 16 per row.
 
 ## Memory ownership
 
-`WordList` owns the array and every `word` and `key`. `wordlist_free` releases them. `Token` owns nothing.
+`WordList` owns the array and every `word` and `key`. `wordlist_free` releases them.
 
 ## Errors
 
-`wordlist_add` returns `false` if allocation fails. `main` prints the message, frees the list and exits with 1.
+Modules return `false`; `main` prints the message and exits with 1.
 
-## Planned, not implemented
+## Planned
 
-Option parsing, file input, JSON input, UTF-8 support. A hash table could replace the linear search for large inputs.
+- Reading input from `.txt` files
+- New options

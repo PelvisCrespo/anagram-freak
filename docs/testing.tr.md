@@ -16,5 +16,5 @@ Henüz gerçek test yok. `tests/test_main.c` yalnızca bir mesaj basar; diğer t
 
 ```sh
 make debug
-valgrind --leak-check=full ./build/af "silent, listen, kar, kar"
+valgrind --leak-check=full ./build/anf "silent, listen, kar, kar"
 ```

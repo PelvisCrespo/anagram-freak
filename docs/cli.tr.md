@@ -5,30 +5,34 @@
 ## Kullanım
 
 ```sh
-af GIRDI
+anf [SECENEKLER] GIRDI
 ```
 
-`GIRDI`, kelimeleri içeren tek bir argümandır. Harf veya rakam olmayan her ASCII karakter ayraçtır.
+`GIRDI`, kelimeleri içeren tek bir argümandır.
 
 ## Seçenekler
 
-Henüz yok. `--help` gibi argümanlar girdi metni sayılır.
+| Seçenek | Kısa | Açıklama |
+|---|---|---|
+| `--case-sensitive` | `-s` | Büyük ve küçük harfi farklı sayar |
+| `--show-repeat` | `-r` | Tekrar sayısını gösterir |
 
 ## Çıktı
 
-- `no-match`: girdide anagramı olmayan kelimeler (yalnızca ilk blokta)
-- `group N`: anahtarıyla birlikte anagram grupları, blok başına en fazla 4
-- `| xN`: tekrar sayısı, 1'den büyükse gösterilir
+- `no-match`: anagramı olmayan kelimeler (yalnızca ilk blokta)
+- `group N`: anahtarıyla birlikte anagram grupları
+- `xN`: `-r` verildiğinde, kelime birden fazla geçtiyse gösterilir
 - Kelime içermeyen girdi hiçbir şey basmaz
 
 ## Hatalar
 
-| Durum | Mesaj (stderr) |
-|---|---|
-| Argüman sayısı yanlış | `kullanim: af "kelime1, kelime2, ..."` |
-| Bellek yetersiz | `bellek ayrilamadi` |
+Argüman sayısı yanlışsa veya bilinmeyen bir seçenek verilirse stderr'e yazılır:
 
-Kullanım satırındaki program adı, programı çalıştırdığınız addır.
+```text
+kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] "words..."
+```
+
+Bellek yetmezse `bellek ayrilamadi` yazılır.
 
 ## Çıkış kodları
 

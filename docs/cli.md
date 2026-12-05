@@ -5,30 +5,34 @@
 ## Invocation
 
 ```sh
-af INPUT
+anf [OPTIONS] INPUT
 ```
 
-`INPUT` is exactly one argument containing the words. Any non-alphanumeric ASCII character separates words.
+`INPUT` is exactly one argument containing the words.
 
 ## Options
 
-None yet. Arguments such as `--help` are treated as input text.
+| Option | Short | Description |
+|---|---|---|
+| `--case-sensitive` | `-s` | Treat upper and lower case as different letters |
+| `--show-repeat` | `-r` | Show repeat counts |
 
 ## Output
 
-- `no-match`: words with no anagram in the input (first block only)
-- `group N`: anagram groups with their key, at most 4 per block
-- `| xN`: number of occurrences, shown when greater than 1
+- `no-match`: words with no anagram (first block only)
+- `group N`: anagram groups with their key
+- `xN`: shown with `-r` when a word occurs more than once
 - Input with no words prints nothing
 
 ## Errors
 
-| Situation | Message (stderr) |
-|---|---|
-| Wrong number of arguments | `kullanim: af "kelime1, kelime2, ..."` |
-| Out of memory | `bellek ayrilamadi` |
+Wrong argument count or an unknown option prints to stderr:
 
-The program name in the usage line is the one used to run it.
+```text
+kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] "words..."
+```
+
+Out of memory prints `bellek ayrilamadi`.
 
 ## Exit codes
 

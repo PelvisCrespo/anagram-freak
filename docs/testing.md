@@ -16,5 +16,5 @@ There are no real tests yet. `tests/test_main.c` only prints a message; the othe
 
 ```sh
 make debug
-valgrind --leak-check=full ./build/af "silent, listen, kar, kar"
+valgrind --leak-check=full ./build/anf "silent, listen, kar, kar"
 ```

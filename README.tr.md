@@ -1,4 +1,4 @@
-# Anagram Freak (af)
+# Anagram Freak (anf)
 
 [English](README.md) | **Türkçe**
 
@@ -6,16 +6,16 @@ Bir metindeki anagramları gruplayan, C ile yazılmış bir komut satırı arac�
 
 ## Durum
 
-İlk prototip. Girdi, komut satırından verilen tek bir metindir. Henüz seçenek (flag) yok.
+İlk prototip. Girdi, komut satırından verilen tek bir metindir.
 
 ## Özellikler
 
 - Harf veya rakam olmayan her karakteri ayraç sayar
-- Büyük/küçük harf ayrımı yapmaz; kelimeler küçük harfle yazılır
-- Tekrar eden kelimeleri sayar (`| x2`, sarı renkte)
+- Varsayılan olarak büyük/küçük harf ayırmaz; `-s` ile ayırır
+- Her kelime bir kez listelenir; `-r` kaç kez geçtiğini gösterir
 - Anagramı olmayan kelimeleri `no-match` altında listeler
-- Her grubun anahtarını (sıralanmış harflerini) gösterir; gruplar anahtara göre sıralanır
-- Yan yana en fazla 4 grup basar
+- Her grubun anahtarını (sıralı harflerini) gösterir; gruplar anahtara göre sıralanır
+- Sütunları kelimelere göre boyutlar, grupları terminal genişliğine sığdırır
 
 ## Gereksinimler
 
@@ -32,42 +32,46 @@ make
 ## Kullanım
 
 ```sh
-./build/af "kelime1, kelime2, ..."
+./build/anf [-s] [-r] "kelime1, kelime2, ..."
 ```
 
-Shell'in tek argüman olarak vermesi için girdiyi tırnak içine alın.
+| Seçenek | Açıklama |
+|---|---|
+| `-s`, `--case-sensitive` | Büyük ve küçük harfi farklı sayar |
+| `-r`, `--show-repeat` | Tekrar sayısını gösterir (`x2`) |
+
+Kısa seçenekler birleştirilebilir (`-sr`).
 
 ```text
-$ ./build/af "silent, listen, karma, marak, kar"
-no-match        group 1         group 2
-                (aakmr)         (eilnst)
---------------  --------------  --------------
-kar             karma           silent
-                marak           listen
+$ ./build/anf "silent, listen, karma, marak, kar"
+no-match    group 1     group 2
+            (aakmr)     (eilnst)
+----------  ----------  ----------
+kar         karma       silent
+            marak       listen
 ```
 
-Tekrar eden kelimeler:
-
 ```text
-$ ./build/af "Mira, MIRA, rami, nar, nar"
-no-match      group 1
-              (aimr)
-------------  ------------
-nar   | x2    mira  | x2
-              rami
+$ ./build/anf -r "Mira, MIRA, rami, nar, nar"
+no-match     group 1
+             (aimr)
+-----------  ------------
+nar    x2    mira    x2
+             rami
 ```
 
 ## Sınırlamalar
 
-- Yalnızca ASCII. Türkçe `ç ğ ı ö ş ü` dahil diğer harfler ayraç gibi davranır (`şeker`, `eker` olur).
-- Dosyadan okuma ve seçenek yok (`--help` girdi metni sayılır).
-- Çıktı dosyaya veya pipe'a yönlendirilse de renk kodları yazılır.
+- Yalnızca ASCII. Türkçe `ç ğ ı ö ş ü` dahil diğer harfler ayraç gibi davranır.
+- Dosyadan okuma henüz yok.
+- Terminalden geniş bir sütun tablo düzenini bozar.
+- Çıktı yönlendirilse de renk kodları yazılır.
 
 ## Make hedefleri
 
 | Komut | Açıklama |
 |---|---|
-| `make` | `build/af` dosyasını derler |
+| `make` | `build/anf` dosyasını derler |
 | `make debug` | `-g -O0` ile baştan derler |
 | `make release` | `-O2 -DNDEBUG` ile baştan derler |
 | `make test` | Test programını derleyip çalıştırır (henüz gerçek test yok) |
