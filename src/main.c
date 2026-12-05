@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
 
     wordlist_sort(&list);
 
-    print_groups(&list, opts.dont_show_repeat);
+    print_groups(&list, opts.show_repeat);
 
     wordlist_free(&list);
     return 0;

@@ -5,7 +5,7 @@
 typedef struct {
     
     bool case_sensitive;
-    bool dont_show_repeat;
+    bool show_repeat;
 
     const char *input;
 } Options;
