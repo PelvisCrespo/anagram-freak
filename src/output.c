@@ -35,8 +35,8 @@ static void print_cell(const char *text, int width)
     printf("%-*s  ", width, text);
 }
 
-static void print_word(const Entry *e, int width){
-    if (e->count <= 1) {                 /* tekrar yok: düz bas */
+static void print_word(const Entry *e, int width, bool dont_show_repeat){
+    if (e->count <= 1 || dont_show_repeat) {                 /* tekrar yok veya dont_show_repeat flagi var: düz bas */
         print_cell(e->word, width);
         return;
     }
@@ -59,7 +59,7 @@ static void print_dashes(int width)
 
 static void print_block(const WordList *list, bool show_single,
                         const size_t *starts, size_t n,
-                        size_t first_number, int width)
+                        size_t first_number, int width, bool dont_show_repeat)
 {
     size_t next[PER_ROW];
     size_t end[PER_ROW];
@@ -106,7 +106,7 @@ static void print_block(const WordList *list, bool show_single,
 
         if (show_single) {
             if (single < list->count) {
-                print_word(&list->items[single], width);
+                print_word(&list->items[single], width, dont_show_repeat);
                 single = find_group(list, single + 1, true);
             }else{
                 print_cell("", width);
@@ -115,7 +115,7 @@ static void print_block(const WordList *list, bool show_single,
         }
         for (size_t c = 0; c < n; c++){
            if(next[c] < end[c]){
-                print_word(&list->items[next[c]++], width);
+                print_word(&list->items[next[c]++], width, dont_show_repeat);
            }else {
                 print_cell("", width);
            }
@@ -126,7 +126,7 @@ static void print_block(const WordList *list, bool show_single,
     printf("\n");
 }
 
-void print_groups(const WordList *list)
+void print_groups(const WordList *list, bool dont_show_repeat)
 {
     int width = column_width(list);
     bool show_single = find_group(list, 0, true) < list->count;
@@ -141,7 +141,7 @@ void print_groups(const WordList *list)
             starts[n++] = i;
             i = find_group(list, wordlist_group_end(list, i), false);
         }
-        print_block(list, show_single, starts, n, number, width);
+        print_block(list, show_single, starts, n, number, width, dont_show_repeat);
         number += n;
         show_single = false;      /* no-match sadece ilk blokta */
     }

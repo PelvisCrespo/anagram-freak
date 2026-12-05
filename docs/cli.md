@@ -1,30 +1,38 @@
-# CLI Specification
+# CLI
 
-## Overview
-
-Command-line interface specification for Anagram Freak.
+**English** | [Türkçe](cli.tr.md)
 
 ## Invocation
 
-af [OPTIONS] INPUT
+```sh
+af INPUT
+```
+
+`INPUT` is exactly one argument containing the words. Any non-alphanumeric ASCII character separates words.
 
 ## Options
 
-| Option | Short | Argument | Description |
-|--------|-------|----------|-------------|
+None yet. Arguments such as `--help` are treated as input text.
 
-## Default Behavior
+## Output
 
-To be defined.
+- `no-match`: words with no anagram in the input (first block only)
+- `group N`: anagram groups with their key, at most 4 per block
+- `| xN`: number of occurrences, shown when greater than 1
+- Input with no words prints nothing
 
-## Validation Rules
+## Errors
 
-To be defined.
+| Situation | Message (stderr) |
+|---|---|
+| Wrong number of arguments | `kullanim: af "kelime1, kelime2, ..."` |
+| Out of memory | `bellek ayrilamadi` |
 
-## Error Handling
+The program name in the usage line is the one used to run it.
 
-To be defined.
+## Exit codes
 
-## Exit Codes
-
-To be defined.
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Wrong usage or out of memory |

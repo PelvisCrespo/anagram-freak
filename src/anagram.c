@@ -10,10 +10,10 @@ static int compare_chars(const void *a, const void *b)
     return *(const char *)a - *(const char *)b;
 }
 
-static void make_key(const char *word, size_t len, char *key)
+static void make_key(const char *word, size_t len, char *key, bool case_sensitive)
 {
     for (size_t i = 0; i < len; i++)
-        key[i] = (char)tolower((unsigned char)word[i]);
+        key[i] = case_sensitive ? word[i] : (char)tolower((unsigned char)word[i]);
     key[len] = '\0';
     qsort(key, len, sizeof(char), compare_chars);
 }
@@ -25,13 +25,20 @@ void wordlist_init(WordList *list)
     list->capacity = 0;
 }
 
-bool wordlist_add(WordList *list, const char *start, size_t len)
+bool wordlist_add(WordList *list, const char *start, size_t len, bool case_sensitive)
 {
 	for(size_t i = 0; i <list->count; i++){
-		if(len == strlen(list->items[i].word) && strncasecmp(list->items[i].word, start, len) == 0){
+		if(len == strlen(list->items[i].word)){
+            int diff = case_sensitive
+                ? memcmp(list->items[i].word, start, len)
+                : strncasecmp(list->items[i].word, start, len);
+            
+            if(diff == 0){
+            
 			list->items[i].count++;
 			return true;
-		}
+            }
+        }
 	}
     
 
@@ -55,11 +62,12 @@ bool wordlist_add(WordList *list, const char *start, size_t len)
     memcpy(word, start, len);
     word[len] = '\0';
 
-    for (size_t i = 0; i < len; i++)
-        word[i] = (char)tolower((unsigned char)word[i]);
+    if(!case_sensitive){
+        for (size_t i = 0; i < len; i++)
+            word[i] = (char)tolower((unsigned char)word[i]);
+    }
 
-
-    make_key(start, len, key);
+    make_key(start, len, key, case_sensitive);
 
     list->items[list->count] = (Entry){ word, key, list->count, 1 };
     list->count++;

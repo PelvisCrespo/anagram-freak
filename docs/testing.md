@@ -1,36 +1,20 @@
-# Testing Strategy
+# Testing
 
-## Test Structure
+**English** | [Türkçe](testing.tr.md)
 
-Each major module has its own test file.
+## Current state
 
-- test_args.c
-- test_tokenize.c
-- test_anagram.c
-- test_output.c
+There are no real tests yet. `tests/test_main.c` only prints a message; the other test files are empty and cause `-Wpedantic` warnings during `make test`.
 
-## Unit Tests
+## Plan
 
-Test individual functions independently.
+- One file per module: `test_tokenize.c`, `test_anagram.c`, `test_output.c`
+- Only one file may define `main` (`test_main.c`); it calls the others
+- Cases: mixed separators, empty input, mixed case, repeated words, no anagrams, more than 4 groups, long words
 
-## Integration Tests
+## Memory checks
 
-Test communication between multiple modules.
-
-## Test Fixtures
-
-Static test input files are stored in tests/fixtures/.
-
-## Failure Cases
-
-Tests should cover:
-
-- Valid input
-- Invalid input
-- Empty input
-- Boundary conditions
-- Memory allocation failures
-
-## Memory Testing
-
-Use AddressSanitizer and Valgrind to detect memory errors.
+```sh
+make debug
+valgrind --leak-check=full ./build/af "silent, listen, kar, kar"
+```

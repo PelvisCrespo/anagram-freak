@@ -18,7 +18,7 @@ typedef struct {
 } WordList;
 
 void wordlist_init(WordList *list);
-bool wordlist_add(WordList *list, const char *start, size_t len);
+bool wordlist_add(WordList *list, const char *start, size_t len, bool case_sensitive);
 void wordlist_free(WordList *list);
 
 void wordlist_sort(WordList *list);
