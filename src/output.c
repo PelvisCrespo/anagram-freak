@@ -19,10 +19,10 @@ static size_t find_group(const WordList *list, size_t i, bool single)
     return list->count;      /* bulunamadı */
 }
 
-static int column_width(const WordList *list, bool dont_show_repeat)
+static int column_width(const WordList *list, bool dont_show_repeat, size_t start, size_t end)
 {
     size_t width = 10;
-    for (size_t i = 0; i < list->count; i++) {
+    for (size_t i = start; i < end; i++) {
         size_t len = dont_show_repeat 
             ? strlen(list->items[i].word) + 2
             : strlen(list->items[i].word) + 8;   /* +2: parantez */
@@ -44,7 +44,7 @@ static void print_word(const Entry *e, int width, bool dont_show_repeat){
     }
 
     char suffix[32];
-    int suffix_len = snprintf(suffix, sizeof suffix, "| x%-3zu",
+    int suffix_len = snprintf(suffix, sizeof suffix, "  x%-3zu",
                               (size_t)e->count);
 
     int used = printf("%s", e->word);
@@ -65,6 +65,7 @@ static void print_block(const WordList *list, bool show_single,
 {
     size_t next[PER_ROW];
     size_t end[PER_ROW];
+    size_t widths[PER_ROW];
     size_t single = show_single ? find_group(list, 0, true) : list->count;
     char text[32];
 
@@ -73,7 +74,8 @@ static void print_block(const WordList *list, bool show_single,
         print_cell("no-match", width);
     for (size_t c = 0; c < n; c++) {
         snprintf(text, sizeof text, "group %zu", first_number + c);
-        print_cell(text, width);
+        widths[c] = column_width(list, dont_show_repeat, next[c], end[c]);
+        print_cell(text, widths[c]);
         next[c] = starts[c];
         end[c] = wordlist_group_end(list, starts[c]);
     }
@@ -85,7 +87,7 @@ static void print_block(const WordList *list, bool show_single,
             print_cell("", width);
         for (size_t c = 0; c < n; c++) {
             int used = printf("(%s)", list->items[starts[c]].key);
-            printf("%*s", width + 2 - used, "");   /* boşlukla tamamla */
+            printf("%*s", (int)widths[c] + 2 - used, "");   /* boşlukla tamamla */
         }
         printf("\n");
     }
@@ -94,7 +96,7 @@ static void print_block(const WordList *list, bool show_single,
     if (show_single)
         print_dashes(width);
     for (size_t c = 0; c < n; c++)
-        print_dashes(width);
+        print_dashes(widths[c]);
     printf("\n");
 
     /* kelimeler, satır satır */
@@ -117,9 +119,9 @@ static void print_block(const WordList *list, bool show_single,
         }
         for (size_t c = 0; c < n; c++){
            if(next[c] < end[c]){
-                print_word(&list->items[next[c]++], width, dont_show_repeat);
+                print_word(&list->items[next[c]++], widths[c], dont_show_repeat);
            }else {
-                print_cell("", width);
+                print_cell("", widths[c]);
            }
         }
 
@@ -130,7 +132,7 @@ static void print_block(const WordList *list, bool show_single,
 
 void print_groups(const WordList *list, bool dont_show_repeat)
 {
-    int width = column_width(list, dont_show_repeat);
+    int width = column_width(list, dont_show_repeat, 0, list->count);
     bool show_single = find_group(list, 0, true) < list->count;
     size_t i = find_group(list, 0, false);
     size_t number = 1;

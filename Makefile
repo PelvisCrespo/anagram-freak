@@ -3,7 +3,7 @@ CC = gcc
 CPPFLAGS = -Iinclude
 CFLAGS = -Wall -Wextra -Wpedantic -std=c17
 
-TARGET = build/af
+TARGET = build/anf
 
 SRC = $(wildcard src/*.c)
 OBJ = $(patsubst src/%.c,build/%.o,$(SRC))
