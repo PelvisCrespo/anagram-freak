@@ -181,7 +181,7 @@ void print_groups(const WordList *list, bool show_repeat)
 
             if(n > 0 && (used + w + 2) > terminal_w) break;
 
-            used += w;
+            used += w + 2;
             starts[n++] = i;
             i = find_group(list, wordlist_group_end(list, i), false);
 
