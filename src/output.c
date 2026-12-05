@@ -1,11 +1,22 @@
 #include <stdio.h>
 #include <string.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+
 #include "output.h"
 
-#define PER_ROW 4
+#define PER_ROW 16
 #define COLOR_YELLOW "\033[33m"
 #define COLOR_RESET  "\033[0m"
 
+
+static int terminal_width(void)
+{
+    struct winsize ws;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0)
+        return ws.ws_col;
+    return 80;
+}
 
 
 /* i'den başlayarak tek kelimelik (single) veya çok kelimelik grubu bulur */
@@ -150,17 +161,30 @@ static void print_block(const WordList *list, bool show_single,
 
 void print_groups(const WordList *list, bool show_repeat)
 {
+    int terminal_w = terminal_width();
+
     bool show_single = find_group(list, 0, true) < list->count;
     size_t i = find_group(list, 0, false);
     size_t number = 1;
 
+    
+
     while (show_single || i < list->count) {
         size_t starts[PER_ROW];
         size_t n = 0;
+        
+        int used = show_single ? single_column_width(list, show_repeat) + 2 : 0;
 
         while (n < PER_ROW && i < list->count) {
+            size_t end = wordlist_group_end(list, i);
+            int w = column_width(list, show_repeat, i, end);
+
+            if(n > 0 && (used + w + 2) > terminal_w) break;
+
+            used += w;
             starts[n++] = i;
             i = find_group(list, wordlist_group_end(list, i), false);
+
         }
         print_block(list, show_single, starts, n, number, show_repeat);
         number += n;
