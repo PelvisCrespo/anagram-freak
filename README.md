@@ -2,14 +2,15 @@
 
 **English** | [Türkçe](README.tr.md)
 
-A command-line tool written in C that groups the anagrams in a piece of text.
+A command-line tool written in C that groups the anagrams in a piece of text or a text file.
 
 ## Status
 
-Early prototype. Input is a single command-line string.
+Version 1.0, early prototype.
 
 ## Features
 
+- Reads words from a command-line string or from a `.txt` file
 - Splits words on any character that is not a letter or a digit
 - Case-insensitive by default; `-s` makes it case-sensitive
 - Each word is listed once; `-r` shows how many times it occurred
@@ -32,15 +33,19 @@ make
 ## Usage
 
 ```sh
-./build/anf [-s] [-r] "word1, word2, ..."
+./build/anf [OPTIONS] "word1, word2, ..."
+./build/anf [OPTIONS] -f FILE
 ```
 
 | Option | Description |
 |---|---|
 | `-s`, `--case-sensitive` | Treat upper and lower case as different letters |
 | `-r`, `--show-repeat` | Show repeat counts (`x2`) |
+| `-f`, `--file FILE` | Read words from a file (`.txt` is added if missing) |
+| `-h`, `--help` | Show help |
+| `-v`, `--version` | Show version |
 
-Short options can be combined (`-sr`).
+Short options can be combined (`-sr`, `-rf words.txt`).
 
 ```text
 $ ./build/anf "silent, listen, karma, marak, kar"
@@ -52,18 +57,19 @@ kar         karma       silent
 ```
 
 ```text
-$ ./build/anf -r "Mira, MIRA, rami, nar, nar"
-no-match     group 1
-             (aimr)
------------  ------------
-nar    x2    mira    x2
-             rami
+$ ./build/anf -rf words.txt
+no-match      group 1      group 2
+              (akr)        (eilnst)
+------------  -----------  --------------
+mira          kar    x2    listen
+              rak          silent
 ```
 
 ## Limitations
 
 - ASCII only. Other letters, including Turkish `ç ğ ı ö ş ü`, act as separators.
-- No file input yet.
+- With `-f`, only files ending in `.txt` can be read; `-f notes` opens `notes.txt`.
+- The whole file is read into memory.
 - A column wider than the terminal breaks the layout.
 - Color codes are written even when the output is redirected.
 

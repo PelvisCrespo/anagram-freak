@@ -2,14 +2,15 @@
 
 [English](README.md) | **Türkçe**
 
-Bir metindeki anagramları gruplayan, C ile yazılmış bir komut satırı aracı.
+Bir metindeki veya `.txt` dosyasındaki anagramları gruplayan, C ile yazılmış bir komut satırı aracı.
 
 ## Durum
 
-İlk prototip. Girdi, komut satırından verilen tek bir metindir.
+Sürüm 1.0, ilk prototip.
 
 ## Özellikler
 
+- Kelimeleri komut satırındaki metinden veya `.txt` dosyasından okur
 - Harf veya rakam olmayan her karakteri ayraç sayar
 - Varsayılan olarak büyük/küçük harf ayırmaz; `-s` ile ayırır
 - Her kelime bir kez listelenir; `-r` kaç kez geçtiğini gösterir
@@ -32,15 +33,19 @@ make
 ## Kullanım
 
 ```sh
-./build/anf [-s] [-r] "kelime1, kelime2, ..."
+./build/anf [SECENEKLER] "kelime1, kelime2, ..."
+./build/anf [SECENEKLER] -f DOSYA
 ```
 
 | Seçenek | Açıklama |
 |---|---|
 | `-s`, `--case-sensitive` | Büyük ve küçük harfi farklı sayar |
 | `-r`, `--show-repeat` | Tekrar sayısını gösterir (`x2`) |
+| `-f`, `--file DOSYA` | Kelimeleri dosyadan okur (`.txt` yoksa eklenir) |
+| `-h`, `--help` | Yardımı gösterir |
+| `-v`, `--version` | Sürümü gösterir |
 
-Kısa seçenekler birleştirilebilir (`-sr`).
+Kısa seçenekler birleştirilebilir (`-sr`, `-rf words.txt`).
 
 ```text
 $ ./build/anf "silent, listen, karma, marak, kar"
@@ -52,18 +57,19 @@ kar         karma       silent
 ```
 
 ```text
-$ ./build/anf -r "Mira, MIRA, rami, nar, nar"
-no-match     group 1
-             (aimr)
------------  ------------
-nar    x2    mira    x2
-             rami
+$ ./build/anf -rf words.txt
+no-match      group 1      group 2
+              (akr)        (eilnst)
+------------  -----------  --------------
+mira          kar    x2    listen
+              rak          silent
 ```
 
 ## Sınırlamalar
 
 - Yalnızca ASCII. Türkçe `ç ğ ı ö ş ü` dahil diğer harfler ayraç gibi davranır.
-- Dosyadan okuma henüz yok.
+- `-f` ile yalnızca `.txt` ile biten dosyalar okunur; `-f notlar`, `notlar.txt` dosyasını açar.
+- Dosyanın tamamı belleğe okunur.
 - Terminalden geniş bir sütun tablo düzenini bozar.
 - Çıktı yönlendirilse de renk kodları yazılır.
 

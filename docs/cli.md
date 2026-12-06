@@ -5,10 +5,11 @@
 ## Invocation
 
 ```sh
-anf [OPTIONS] INPUT
+anf [OPTIONS] "WORDS"
+anf [OPTIONS] -f FILE
 ```
 
-`INPUT` is exactly one argument containing the words.
+Without `-f`, exactly one argument with the words is required. With `-f`, no other argument is allowed.
 
 ## Options
 
@@ -16,6 +17,15 @@ anf [OPTIONS] INPUT
 |---|---|---|
 | `--case-sensitive` | `-s` | Treat upper and lower case as different letters |
 | `--show-repeat` | `-r` | Show repeat counts |
+| `--file FILE` | `-f` | Read words from a file |
+| `--help` | `-h` | Show help and exit |
+| `--version` | `-v` | Show version and exit |
+
+Short options can be combined: `-sr`, `-rf words.txt` (an option that takes a value goes last).
+
+## Files
+
+`-f words` and `-f words.txt` both open `words.txt`. Names ending in anything else get `.txt` appended. The file is read completely into memory. An empty file prints nothing.
 
 ## Output
 
@@ -26,17 +36,17 @@ anf [OPTIONS] INPUT
 
 ## Errors
 
-Wrong argument count or an unknown option prints to stderr:
+Wrong arguments or an unknown option print to stderr:
 
 ```text
-kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] "words..."
+kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] [-f, --file FILE] "words..."
 ```
 
-Out of memory prints `bellek ayrilamadi`.
+A missing file prints the system message, for example `nope.txt: No such file or directory`. Out of memory prints `Bellek ayrilamadi`.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Success |
-| 1 | Wrong usage or out of memory |
+| 0 | Success, `--help`, `--version` |
+| 1 | Wrong usage, unreadable file or out of memory |

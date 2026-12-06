@@ -5,10 +5,11 @@
 ## Kullanım
 
 ```sh
-anf [SECENEKLER] GIRDI
+anf [SECENEKLER] "KELIMELER"
+anf [SECENEKLER] -f DOSYA
 ```
 
-`GIRDI`, kelimeleri içeren tek bir argümandır.
+`-f` olmadan kelimeleri içeren tek bir argüman gerekir. `-f` ile başka argüman verilemez.
 
 ## Seçenekler
 
@@ -16,6 +17,15 @@ anf [SECENEKLER] GIRDI
 |---|---|---|
 | `--case-sensitive` | `-s` | Büyük ve küçük harfi farklı sayar |
 | `--show-repeat` | `-r` | Tekrar sayısını gösterir |
+| `--file DOSYA` | `-f` | Kelimeleri dosyadan okur |
+| `--help` | `-h` | Yardımı gösterir ve çıkar |
+| `--version` | `-v` | Sürümü gösterir ve çıkar |
+
+Kısa seçenekler birleştirilebilir: `-sr`, `-rf words.txt` (değer alan seçenek en sona yazılır).
+
+## Dosyalar
+
+`-f words` ve `-f words.txt` ikisi de `words.txt` dosyasını açar. Başka bir uzantıyla biten adlara `.txt` eklenir. Dosyanın tamamı belleğe okunur. Boş dosya hiçbir şey basmaz.
 
 ## Çıktı
 
@@ -26,17 +36,17 @@ anf [SECENEKLER] GIRDI
 
 ## Hatalar
 
-Argüman sayısı yanlışsa veya bilinmeyen bir seçenek verilirse stderr'e yazılır:
+Yanlış argüman veya bilinmeyen seçenek stderr'e yazılır:
 
 ```text
-kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] "words..."
+kullanim: anf [-s, --case-sensitive] [-r, --show-repeat] [-f, --file FILE] "words..."
 ```
 
-Bellek yetmezse `bellek ayrilamadi` yazılır.
+Dosya bulunamazsa sistem mesajı yazılır, örneğin `nope.txt: No such file or directory`. Bellek yetmezse `Bellek ayrilamadi` yazılır.
 
 ## Çıkış kodları
 
 | Kod | Anlamı |
 |---|---|
-| 0 | Başarılı |
-| 1 | Hatalı kullanım veya bellek yetersiz |
+| 0 | Başarılı, `--help`, `--version` |
+| 1 | Hatalı kullanım, okunamayan dosya veya bellek yetersiz |
