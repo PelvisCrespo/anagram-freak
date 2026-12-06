@@ -6,6 +6,7 @@ typedef struct {
     
     bool case_sensitive;
     bool show_repeat;
+    bool input_file;
 
     const char *input;
 } Options;
